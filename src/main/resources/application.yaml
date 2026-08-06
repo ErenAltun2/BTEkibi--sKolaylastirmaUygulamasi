@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: isKolaylastirmaUygulamasi
+  profiles:
+    active: dev
+
+server:
+  port: 9999

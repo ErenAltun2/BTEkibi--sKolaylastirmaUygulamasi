@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BT Envanter Yönetim Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f1117;
+            --bg2: #161b27;
+            --bg3: #1e2535;
+            --border: rgba(255,255,255,0.08);
+            --border2: rgba(255,255,255,0.14);
+            --text: #e8eaf0;
+            --muted: #7b8299;
+            --accent: #4f9cf9;
+            --accent2: #3b82f6;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --mono: 'IBM Plex Mono', monospace;
+            --sans: 'IBM Plex Sans', sans-serif;
+            --radius: 6px;
+            --radius-lg: 10px;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* SIDEBAR */
+        .layout { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 220px;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 20px 16px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-logo .logo-text {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-logo .logo-sub {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .sidebar-nav { padding: 12px 8px; flex: 1; }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 8px 8px 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 400;
+            transition: all 0.15s;
+            margin-bottom: 2px;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .nav-item:hover { background: var(--bg3); color: var(--text); }
+
+        .nav-item.active {
+            background: rgba(79, 156, 249, 0.1);
+            color: var(--accent);
+            border-color: rgba(79, 156, 249, 0.2);
+        }
+
+        .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+        .nav-item.active svg { opacity: 1; }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            font-weight: 500;
+            font-family: var(--sans);
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .btn:hover { background: #2a3246; border-color: rgba(255,255,255,0.2); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent2);
+        }
+
+        .btn-primary:hover { background: #3b82f6; }
+
+        .btn-success { background: rgba(34,197,94,0.12); color: var(--success); border-color: rgba(34,197,94,0.25); }
+        .btn-success:hover { background: rgba(34,197,94,0.2); }
+
+        .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.2); }
+        .btn-danger:hover { background: rgba(239,68,68,0.18); }
+
+        .btn-sm { padding: 4px 10px; font-size: 11px; }
+
+        /* PAGE CONTENT */
+        .page { display: none; padding: 24px; }
+        .page.active { display: block; }
+
+        /* WELCOME */
+        .welcome-hero {
+            text-align: center;
+            padding: 80px 40px;
+        }
+
+        .welcome-badge {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(79,156,249,0.1);
+            border: 1px solid rgba(79,156,249,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-title {
+            font-size: 40px;
+            font-weight: 300;
+            color: var(--text);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .welcome-title strong { font-weight: 600; color: var(--accent); }
+
+        .welcome-sub {
+            font-size: 15px;
+            color: var(--muted);
+            max-width: 480px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: var(--mono);
+            font-size: 26px;
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 7px 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: var(--sans);
+            outline: none;
+            min-width: 220px;
+            transition: border-color 0.15s;
+        }
+
+        .search-input:focus { border-color: var(--accent); }
+        .search-input::placeholder { color: var(--muted); }
+
+        select.filter-select {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 7px 12px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: var(--sans);
+            outline: none;
+            cursor: pointer;
+        }
+
+        select.filter-select:focus { border-color: var(--accent); }
+
+        /* TABLE */
+        .table-wrap {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead tr { background: var(--bg3); }
+
+        th {
+            text-align: left;
+            padding: 10px 14px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tbody tr { transition: background 0.1s; }
+        tbody tr:hover { background: rgba(255,255,255,0.025); cursor: pointer; }
+
+        .badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-family: var(--mono);
+            white-space: nowrap;
+        }
+
+        .badge-blue { background: rgba(79,156,249,0.15); color: #60a5fa; }
+        .badge-green { background: rgba(34,197,94,0.12); color: #4ade80; }
+        .badge-red { background: rgba(239,68,68,0.12); color: #f87171; }
+        .badge-amber { background: rgba(245,158,11,0.12); color: #fbbf24; }
+        .badge-gray { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+        .loading {
+            text-align: center;
+            padding: 48px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 2px solid var(--border2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            width: 44px; height: 44px;
+            border: 1px solid var(--border2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 18px;
+            color: var(--muted);
+        }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 640px;
+            padding: 24px;
+            position: relative;
+            margin: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title { font-size: 15px; font-weight: 600; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px;
+            border-radius: 4px;
+            transition: color 0.15s;
+        }
+
+        .modal-close:hover { color: var(--text); }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-grid .full { grid-column: 1 / -1; }
+
+        .form-field { display: flex; flex-direction: column; gap: 5px; }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        .form-input {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 8px 10px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: var(--sans);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus { border-color: var(--accent); }
+
+        select.form-input option { background: var(--bg2); }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ZIMMET PANEL */
+        .zimmet-list { margin-top: 16px; }
+
+        .zimmet-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 6px;
+        }
+
+        .zimmet-info { display: flex; flex-direction: column; gap: 2px; }
+        .zimmet-name { font-size: 13px; font-weight: 500; }
+        .zimmet-detail { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+        /* EXCEL UPLOAD */
+        .upload-zone {
+            border: 2px dashed var(--border2);
+            border-radius: var(--radius-lg);
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--accent);
+            background: rgba(79,156,249,0.04);
+        }
+
+        .upload-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
+        .upload-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+        .upload-sub { font-size: 13px; color: var(--muted); }
+
+        /* PERSON CARD */
+        .person-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .person-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .person-card:hover {
+            border-color: var(--border2);
+            background: var(--bg3);
+            transform: translateY(-1px);
+        }
+
+        .person-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(79,156,249,0.15);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: var(--mono);
+            margin-bottom: 10px;
+        }
+
+        .person-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+        .person-username { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 8px; }
+
+        .person-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            font-size: 13px;
+            min-width: 260px;
+            animation: slideIn 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* SECTION HEADER */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title { font-size: 16px; font-weight: 600; }
+        .section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+        code {
+            font-family: var(--mono);
+            font-size: 11px;
+            background: rgba(255,255,255,0.06);
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: var(--accent);
+        }
+
+        .api-url {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            background: var(--bg3);
+            padding: 6px 10px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .method { font-weight: 600; }
+        .method.get { color: var(--success); }
+        .method.post { color: #a78bfa; }
+        .method.put { color: var(--warning); }
+        .method.delete { color: var(--danger); }
+
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 3px;
+            margin-bottom: 16px;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all 0.15s;
+            border: none;
+            background: none;
+            font-family: var(--sans);
+        }
+
+        .tab-btn.active {
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border2);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-text">BT Envanter</div>
+            <div class="logo-sub">Ankara Ofisi</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menü</div>
+
+            <a class="nav-item active" onclick="showPage('welcome')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Anasayfa
+            </a>
+
+            <a class="nav-item" onclick="showPage('cihazlar')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                Taşınabilir Cihazlar
+            </a>
+            <a class="nav-item" onclick="showPage('gsm')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                GSM & Data Hatları
+            </a>
+
+            <a class="nav-item" onclick="showPage('personel')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Personel Bilgileri
+            </a>
+
+            <a class="nav-item" onclick="showPage('sistem')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                Sistem Odasına Ait
+            </a>
+
+            <a class="nav-item" onclick="showPage('guncellemeler')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+                Güncellemeler
+                <span id="guncellemeler-badge" class="badge" style="display:none; margin-left:auto; background: var(--danger); color:#fff;"></span>
+            </a>
+
+            <div class="divider" style="margin: 10px 4px;"></div>
+
+            <a class="nav-item" onclick="showPage('excel')" href="#">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                Excel Yükle
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div style="font-size: 11px; color: var(--muted);">
+                <span class="status-dot"></span>
+                <span id="api-status">API bağlantısı bekleniyor</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-title" id="page-title">Hoşgeldiniz</div>
+            <div class="topbar-actions">
+                <button class="btn btn-success" onclick="exportExcel()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export
+                </button>
+                <div style="width:1px; height:18px; background: var(--border);"></div>
+                <span style="font-size: 11px; color: var(--muted); font-family: var(--mono);" id="api-url-display">localhost:9999</span>
+            </div>
+        </header>
+
+        <!-- PAGES -->
+
+        <!-- WELCOME -->
+        <div class="page active" id="page-welcome">
+            <div class="welcome-hero">
+                <div class="welcome-badge">v1.0 · Ankara</div>
+                <h1 class="welcome-title">BT Envanter<br><strong>Yönetim Sistemi</strong></h1>
+                <p class="welcome-sub">Donanım envanteri, personel zimmet takibi ve sistem odası kayıtlarını tek ekrandan yönetin.</p>
+
+                <div class="stat-grid" id="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-cihaz">—</div>
+                        <div class="stat-label">Cihaz</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-personel">—</div>
+                        <div class="stat-label">Personel</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-depo">—</div>
+                        <div class="stat-label">Depoda</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-sistem">—</div>
+                        <div class="stat-label">Sistem Odası</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CİHAZLAR -->
+        <div class="page" id="page-cihazlar">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Taşınabilir Cihazlar</div>
+                    <div class="section-sub" id="cihaz-count">Taşınabilir cihazların envanterini yönetin</div>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateCihazModal()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Yeni Cihaz
+                </button>
+            </div>
+
+            <div class="tab-bar" id="cihaz-tabs">
+                <button class="tab-btn active" onclick="filterByTip('TUMU', this)">Tümü</button>
+                <button class="tab-btn" onclick="filterByTip('TABLET', this)">Tablet</button>
+                <button class="tab-btn" onclick="filterByTip('PC', this)">PC</button>
+                <button class="tab-btn" onclick="filterByTip('MACBOOK', this)">MacBook</button>
+            </div>
+
+            <div class="filter-bar">
+                <input class="search-input" type="text" placeholder="Seri no, marka, sorumlu ara..." id="cihaz-search" oninput="filterCihazTable()" />
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Donanım Tipi</th>
+                        <th>Marka / Model</th>
+                        <th>Seri Numarası</th>
+                        <th>Lokasyon</th>
+                        <th>Sorumlu Kişi</th>
+                        <th>Unvan</th>
+                        <th>Durum</th>
+                        <th>Garanti</th>
+                        <th>Onay</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="cihaz-tbody">
+                    <tr><td colspan="9"><div class="loading"><div class="loading-spinner"></div><br>Veriler yükleniyor...</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PERSONEL -->
+        <div class="page" id="page-personel">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Personel Bilgileri</div>
+                    <div class="section-sub">Bir personele tıklayarak zimmet ve detaylarını görüntüleyin</div>
+                </div>
+                <button class="btn btn-primary" onclick="openCreatePersonelModal()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Yeni Personel
+                </button>
+            </div>
+
+            <div class="filter-bar">
+                <input class="search-input" type="text" placeholder="İsim, kullanıcı adı, e-posta ara..." id="personel-search" oninput="filterPersonelGrid()" />
+            </div>
+
+            <div class="person-grid" id="personel-grid">
+                <div style="grid-column: 1/-1;"><div class="loading"><div class="loading-spinner"></div><br>Veriler yükleniyor...</div></div>
+            </div>
+        </div>
+
+        <!-- GÜNCELLEMELER -->
+        <div class="page" id="page-guncellemeler">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Güncellemeler</div>
+                    <div class="section-sub">Zimmet verilen veya iade alınan personeller — karta tıklayınca e-posta taslağı oluşturur</div>
+                </div>
+            </div>
+
+            <div class="person-grid" id="guncellemeler-list">
+                <div style="grid-column: 1/-1;"><div class="empty-state">📭 Henüz bir güncelleme yok.</div></div>
+            </div>
+        </div>
+
+        <!-- SİSTEM ODASI -->
+        <div class="page" id="page-sistem">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Sistem Odasına Ait Cihazlar</div>
+                    <div class="section-sub">Depo stok ve aktif çalışan cihazlar</div>
+                </div>
+            </div>
+            <div class="filter-bar" style="margin-bottom: 16px;">
+                <input class="search-input" type="text" id="sistem-search"
+                       placeholder="Cinsi, Marka, Model, Ürün Kodu, Seri No ara..."
+                       oninput="filterSistemTable()" style="width: 380px;" />
+            </div>
+            <div class="section-header" style="margin-top: 0;">
+                <div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;">Depoda Bulunan Cihazlar</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="openSistemModal('depo', null)">+ Ekle</button>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom: 24px;">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>İnvest Barkod</th>
+                        <th>Cinsi</th>
+                        <th>Marka</th>
+                        <th>Model</th>
+                        <th>Ürün Kodu</th>
+                        <th>Seri No</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="depo-tbody">
+                    <tr><td colspan="9"><div class="loading"><div class="loading-spinner"></div><br>Yükleniyor...</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;">Sistem Odasında Çalışanlar</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="openSistemModal('calisanlar', null)">+ Ekle</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>İnvest Barkod</th>
+                        <th>Cinsi</th>
+                        <th>Marka</th>
+                        <th>Model</th>
+                        <th>Ürün Kodu</th>
+                        <th>Seri No</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="calisanlar-tbody">
+                    <tr><td colspan="9"><div class="loading"><div class="loading-spinner"></div><br>Yükleniyor...</div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- EXCEL YÜKLE -->
+        <div class="page" id="page-excel">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Excel Yükle</div>
+                    <div class="section-sub">BT envanter dosyanızı sisteme aktarın</div>
+                </div>
+            </div>
+
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+                 ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                 ondragleave="this.classList.remove('drag-over')"
+                 ondrop="handleFileDrop(event)">
+                <div class="upload-icon">📂</div>
+                <div class="upload-title">Excel dosyasını buraya sürükleyin veya tıklayın</div>
+                <div class="upload-sub">Desteklenen format: .xlsx — <code>POST /api/excel/upload</code></div>
+                <input type="file" id="file-input" accept=".xlsx,.xls" style="display:none" onchange="handleFileSelect(event)">
+            </div>
+
+            <div id="upload-status" style="margin-top: 16px;"></div>
+
+            <div class="divider"></div>
+
+            <div style="font-size: 13px; color: var(--muted); line-height: 1.8;">
+                <div style="margin-bottom: 6px;"><span class="method get">GET</span> <code>/api/excel/indir</code> — Güncel envanteri Excel olarak indir</div>
+                <div style="margin-bottom: 6px;"><span class="method post">POST</span> <code>/api/excel/upload</code> — Excel dosyasını içe aktar</div>
+            </div>
+        </div>
+
+        <div id="page-gsm" class="page">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">GSM & Data Hatları</div>
+                    <div class="section-sub">Kuruma ait GSM ve data hatlarını yönetin</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="tab-group">
+                            <button class="tab-btn active" onclick="filterGsm('TUMU', this)">Tüm Hatlar</button>
+                            <button class="tab-btn" onclick="filterGsm('GSM HATTI', this)">GSM Hatları</button>
+                            <button class="tab-btn" onclick="filterGsm('DATA HATTI', this)">Data Hatları</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="openGsmModal()">+ Yeni Hat Ekle</button>
+                    </div>
+                    <div>
+                        <input class="search-input" type="text" id="gsm-search"
+                               placeholder="Numara, operatör, tarife, kişi ara..."
+                               oninput="renderGsmTable()" style="width: 280px;" />
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Tip</th>
+                            <th>Hat Numarası (MSISDN)</th>
+                            <th>Operatör</th>
+                            <th>Tarife / Kota Bilgisi</th>
+                            <th>Zimmetli Personel</th>
+                            <th>Durum</th>
+                            <th style="width: 80px;">İşlem</th>
+                        </tr>
+                        </thead>
+                        <tbody id="gsm-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- === CIHAZ MODAL === -->
+<div class="modal-overlay" id="cihaz-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="cihaz-modal-title">Cihaz Düzenle</div>
+            <button class="modal-close" onclick="closeModal('cihaz-modal')">✕</button>
+        </div>
+        <input type="hidden" id="cihaz-id">
+        <div class="form-grid">
+            <div class="form-field">
+                <label class="form-label">Donanım Tipi</label>
+                <input class="form-input" type="text" id="f-donanimTipi" placeholder="PC, Tablet, GSM...">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Marka</label>
+                <input class="form-input" type="text" id="f-markasi" placeholder="Apple, Cisco...">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Model</label>
+                <input class="form-input" type="text" id="f-modeli" placeholder="MacBook Pro 14">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Seri Numarası</label>
+                <input class="form-input" type="text" id="f-seriNumarasi" placeholder="APPLE-MBP-2022-001">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Ağ Adresi</label>
+                <input class="form-input" type="text" id="f-agAdresi" placeholder="192.168.1.x / DYNAMIC IP">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Donanım Adresi (MAC)</label>
+                <input class="form-input" type="text" id="f-donanimAdresi" placeholder="AA:BB:CC:DD:EE:FF">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Makine Adı</label>
+                <input class="form-input" type="text" id="f-makineAdi" placeholder="DESKTOP-001">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Lokasyon</label>
+                <input class="form-input" type="text" id="f-lokasyon" placeholder="1. Kat - Toplantı Odası">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Zimmetlenecek Personel (İsteğe Bağlı)</label>
+                <div style="position: relative;">
+                    <input class="form-input" type="text" id="f-personelSearch" placeholder="İsim yazarak arayın (Örn: Eren)..." oninput="filterModalPersonel()" autocomplete="off">
+                    <input type="hidden" id="f-selectedPersonelId">
+
+                    <div id="f-personelList" style="display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg2); border:1px solid var(--accent); max-height:160px; overflow-y:auto; z-index:2000; border-radius:4px; margin-top:4px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                    </div>
+                </div>
+                <div id="f-selectedPersonelLabel" style="font-size:12px; color:var(--success); margin-top:6px; display:none; align-items:center; gap:8px;">
+                    <span id="f-selectedName"></span>
+                    <button type="button" class="btn btn-sm btn-danger" style="padding:2px 6px; font-size:10px;" onclick="clearSelectedPersonel()">İptal</button>
+                </div>
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Tedarikçi / Garanti Bilgisi</label>
+                <input class="form-input" type="text" id="f-tedarikci" placeholder="Apple Care+ - 15.02.2025 - TAM KAPSAMLI">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Onay Durumu</label>
+                <select class="form-input" id="f-onayDurumu">
+                    <option value="">-- Onay Durumu Seçin --</option>
+                    <option value="ONAYLI TEMİN EDİLMİŞTİR">ONAYLI TEMİN EDİLMİŞTİR</option>
+                    <option value="İLGİLİ BİRİMLERİN ONAYI İLE TEMİN EDİLMİŞTİR">İLGİLİ BİRİMLERİN ONAYI İLE TEMİN EDİLMİŞTİR</option>
+                    <option value="ONAYSIZ">ONAYSIZ</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label class="form-label">Cihaz Durumu</label>
+                <select class="form-input" id="f-durum" onchange="toggleArizaField()">
+                    <option value="SAĞLAM">✅ SAĞLAM</option>
+                    <option value="ARIZALI">⚠️ ARIZALI</option>
+                    <option value="KAYIP">❌ KAYIP</option>
+                </select>
+            </div>
+            <div class="form-field full" id="ariza-sorumlu-wrapper" style="display:none;">
+                <label class="form-label" style="color:var(--warning);">⚠️ Donanım Sorumlusu (Arıza Nedeniyle)</label>
+                <input class="form-input" type="text" id="f-arizaSorumlu" placeholder="Arızayı teslim alan donanım sorumlusunun adı...">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Garanti Bitiş Tarihi</label>
+                <input class="form-input" type="date" id="f-garantiBitis" title="Garanti bitiş tarihini girin, sistem otomatik kontrol eder">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Notlar</label>
+                <input class="form-input" type="text" id="f-notlar" placeholder="Ek bilgiler...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-danger btn-sm" id="cihaz-delete-btn" onclick="deleteCihaz()" style="margin-right:auto; display:none">Sil</button>
+            <button class="btn btn-sm" onclick="closeModal('cihaz-modal')">İptal</button>
+            <button class="btn btn-primary btn-sm" onclick="saveCihaz()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<!-- === PERSONEL MODAL === -->
+<div class="modal-overlay" id="personel-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="personel-modal-title">Personel Düzenle</div>
+            <button class="modal-close" onclick="closeModal('personel-modal')">✕</button>
+        </div>
+        <input type="hidden" id="p-id">
+        <div class="form-grid">
+            <div class="form-field">
+                <label class="form-label">Ad</label>
+                <input class="form-input" type="text" id="p-adi">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Soyad</label>
+                <input class="form-input" type="text" id="p-soyadi">
+            </div>
+            <div class="form-field">
+                <label class="form-label">TC Kimlik No</label>
+                <input class="form-input" type="text" id="p-tcKimlikNo" maxlength="11">
+            </div>
+            <div class="form-field">
+                <label class="form-label">GSM No</label>
+                <input class="form-input" type="text" id="p-gsmNo" placeholder="0532 111 2233">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Kullanıcı Adı</label>
+                <input class="form-input" type="text" id="p-kullaniciAdi" placeholder="ahmet.yilmaz">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Unvan</label>
+                <input class="form-input" type="text" id="p-unvan" placeholder="Yazılım Mühendisi, Bölüm Sorumlusu...">
+            </div>
+            <div class="form-field">
+                <label class="form-label">E-posta</label>
+                <input class="form-input" type="email" id="p-eposta" placeholder="ahmet@kurum.gov.tr">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Lokasyon</label>
+                <input class="form-input" type="text" id="p-lokasyon" value="Ankara">
+            </div>
+        </div>
+
+        <!-- ZİMMETLİ EŞYALAR -->
+        <div style="margin-top: 16px;">
+            <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                Zimmetli Eşyalar
+                <button class="btn btn-sm" onclick="openZimmetAtaModal()" id="zimmet-ata-btn" style="display:none">+ Zimmet Ata</button>
+            </div>
+            <div class="zimmet-list" id="zimmet-list">
+                <div style="font-size: 12px; color: var(--muted); padding: 8px 0;">Personel kaydedildikten sonra zimmet bilgileri görünür.</div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-danger btn-sm" id="personel-delete-btn" onclick="deletePersonel()" style="margin-right:auto; display:none">Sil</button>
+            <button class="btn btn-sm" onclick="closeModal('personel-modal')">İptal</button>
+            <button class="btn btn-primary btn-sm" onclick="savePersonel()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- === SİSTEM ODASI MODAL === -->
+<div class="modal-overlay" id="sistem-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="sistem-modal-title">Cihaz Düzenle</div>
+            <button class="modal-close" onclick="closeModal('sistem-modal')">✕</button>
+        </div>
+        <input type="hidden" id="s-id">
+        <input type="hidden" id="s-type">
+        <div class="form-grid">
+            <div class="form-field">
+                <label class="form-label">İnvest Barkod</label>
+                <input class="form-input" type="text" id="s-barkod" placeholder="DEM03548">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Cinsi</label>
+                <input class="form-input" type="text" id="s-cinsi" placeholder="SWITCH, UPS...">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Marka</label>
+                <input class="form-input" type="text" id="s-marka" placeholder="CİSCO">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Model</label>
+                <input class="form-input" type="text" id="s-model" placeholder="WS-C2960X">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Ürün Kodu</label>
+                <input class="form-input" type="text" id="s-urunKodu" placeholder="AIR-CT2504-K9">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Seri Numarası</label>
+                <input class="form-input" type="text" id="s-seriNo" placeholder="FCW2135B07P">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Durum</label>
+                <input class="form-input" type="text" id="s-durum" placeholder="KÖŞK SİSTEM ODASINDA ÇALIŞIYOR">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-sm" onclick="closeModal('sistem-modal')">İptal</button>
+            <button class="btn btn-primary btn-sm" onclick="saveSistem()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<!-- === ZİMMET ATA MODAL === -->
+<div class="modal-overlay" id="zimmet-ata-modal">
+    <div class="modal" style="max-width: 440px;">
+        <div class="modal-header">
+            <div class="modal-title">Zimmet Ata</div>
+            <button class="modal-close" onclick="closeModal('zimmet-ata-modal')">✕</button>
+        </div>
+        <input type="hidden" id="z-personelId">
+        <div class="form-grid">
+            <div class="form-field full">
+                <label class="form-label">Seri No ile Ara</label>
+                <input class="form-input" type="text" id="z-seri-search" placeholder="Seri numarası girin..." oninput="zimmetSeriAra(this.value)">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Cihaz</label>
+                <select class="form-input" id="z-cihazId">
+                    <option value="">-- Cihaz Seçin --</option>
+                </select>
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Zimmet Tarihi</label>
+                <input class="form-input" type="date" id="z-tarih">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Notlar</label>
+                <input class="form-input" type="text" id="z-notlar" placeholder="Opsiyonel not...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-sm" onclick="closeModal('zimmet-ata-modal')">İptal</button>
+            <button class="btn btn-primary btn-sm" onclick="saveZimmet()">Zimmet Ata</button>
+        </div>
+    </div>
+</div>
+
+<div id="gsm-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">GSM / Data Hattı Bilgisi</div>
+            <button class="modal-close" onclick="closeModal('gsm-modal')">✕</button>
+        </div>
+        <input type="hidden" id="g-id">
+        <div class="form-grid">
+            <div class="form-field">
+                <label class="form-label">Hat Tipi</label>
+                <select class="form-input" id="g-tip">
+                    <option value="GSM HATTI">GSM HATTI</option>
+                    <option value="DATA HATTI">DATA HATTI</option>
+                </select>
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Hattın Sorumlusu</label>
+                <select class="form-input" id="g-personelSelect">
+                </select>
+            </div>
+            <div class="form-field">
+                <label class="form-label">Hat Numarası</label>
+                <input class="form-input" type="text" id="g-numara" placeholder="05XX XXX XX XX">
+            </div>
+            <div class="form-field">
+                <label class="form-label">Operatör</label>
+                <select class="form-input" id="g-operator">
+                    <option value="TURKCELL">TURKCELL</option>
+                    <option value="VODAFONE">VODAFONE</option>
+                    <option value="TURK TELEKOM">TURK TELEKOM</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label class="form-label">Tarife / Kota</label>
+                <input class="form-input" type="text" id="g-tarife" placeholder="Örn: 20GB Kamu Paketi">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Onay Durumu</label>
+                <select class="form-input" id="g-onay">
+                    <option value="ONAYLI TEMİN EDİLMİŞTİR">ONAYLI TEMİN EDİLMİŞTİR</option>
+                    <option value="İLGİLİ BİRİMLERİN ONAYI İLE TEMİN EDİLMİŞTİR">İLGİLİ BİRİMLERİN ONAYI İLE TEMİN EDİLMİŞTİR</option>
+                    <option value="ONAYSIZ">ONAYSIZ</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-sm" onclick="closeModal('gsm-modal')">İptal</button>
+            <button class="btn btn-primary btn-sm" onclick="saveGsm()">Kaydet</button>
+        </div>
+    </div>
+</div>
+<!-- === E-POSTA TASLAĞI ÖNİZLEME MODAL === -->
+<div class="modal-overlay" id="mail-draft-modal">
+    <div class="modal" style="max-width: 520px;">
+        <div class="modal-header">
+            <div class="modal-title">E-posta Taslağı</div>
+            <button class="modal-close" onclick="closeModal('mail-draft-modal')">✕</button>
+        </div>
+        <div class="form-grid">
+            <div class="form-field full">
+                <label class="form-label">Kime</label>
+                <input class="form-input" type="text" id="mail-draft-to" placeholder="ornek@kurum.gov.tr">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">Konu</label>
+                <input class="form-input" type="text" id="mail-draft-subject">
+            </div>
+            <div class="form-field full">
+                <label class="form-label">İçerik</label>
+                <textarea class="form-input" id="mail-draft-body" rows="9" style="font-family: var(--mono); font-size: 12px; resize: vertical;"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-sm" onclick="closeModal('mail-draft-modal')">Kapat</button>
+            <button class="btn btn-sm" onclick="kopyalaMailIcerik()">📋 Kopyala</button>
+            <button class="btn btn-primary btn-sm" onclick="mailUygulamasindaAc()">✉️ Mail Uygulamasında Aç</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

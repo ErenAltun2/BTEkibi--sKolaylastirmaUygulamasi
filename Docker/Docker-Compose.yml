@@ -1,0 +1,38 @@
+name: iskolay-export-app
+services:
+  postgresql:
+    image: postgres:latest
+    container_name: iskolay-export-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - ./postgresql/data:/var/lib/postgresql
+    networks:
+      - iskolay-export-network
+
+  app:
+    image: erenaltun/iskolaylastirmauygulamasi:latest
+    container_name: iskolay-export-app-container
+    restart: always
+    depends_on:
+      - postgresql
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: postgresql
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DATABASE}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "9999:9999"
+    networks:
+      - iskolay-export-network
+
+networks:
+  iskolay-export-network:
+    driver: bridge
